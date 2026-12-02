@@ -58,7 +58,7 @@ pipeline {
                 '''
                 sh '''
                     for i in $(seq 1 30); do
-                      docker exec mysql mysqladmin ping -h localhost -proot --silent && break
+                      docker exec mysql mysqladmin ping -h 127.0.0.1 -proot --silent && break
                       sleep 2
                     done
                 '''

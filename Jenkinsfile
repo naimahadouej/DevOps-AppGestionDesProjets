@@ -14,6 +14,8 @@ pipeline {
         string(name: 'SONAR_URL', defaultValue: 'http://localhost:9000', description: 'URL du serveur SonarQube')
     }
 
+    triggers { githubPush() }
+
     stages {
         stage('Checkout') {
             steps { checkout scm }

@@ -10,6 +10,9 @@ import tn.esprit.backend.repository.EquipeRepository;
 import tn.esprit.backend.repository.ProjetRepository;
 import tn.esprit.backend.service.IEquipeService;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @Service
@@ -37,7 +40,7 @@ public class EquipeServiceImpl implements IEquipeService {
 
     @Override
     public Equipe getEquipeById(Long id) {
-        return equipeRepository.findById(id).orElse(null);
+        return equipeRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
     }
 
     @Override
@@ -52,16 +55,16 @@ public class EquipeServiceImpl implements IEquipeService {
 
     @Override
     public Equipe assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Entreprise entreprise = entrepriseRepository.findById(entrepriseId).orElse(null);
+        Equipe equipe = equipeRepository.findById(equipeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
+        Entreprise entreprise = entrepriseRepository.findById(entrepriseId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
         equipe.setEntreprise(entreprise);
         return equipeRepository.save(equipe);
     }
 
     @Override
     public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
+        Equipe equipe = equipeRepository.findById(equipeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
+        Projet projet = projetRepository.findById(projetId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
         equipe.getProjets().add(projet);
         return equipeRepository.save(equipe);
     }

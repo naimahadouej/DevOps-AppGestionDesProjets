@@ -1,22 +1,32 @@
-# Spring Boot DevOps – CI/CD avec Jenkins et Docker
+# AppGestionDesProjets : DevOps (Spring Boot, Angular, MySQL)
 
-## Description
-Backend Spring Boot + MySQL, conteneurisé avec Docker et déployé par un pipeline Jenkins.
+Gestion des entreprises, équipes, projets et détails de projets.
 
-## Pipeline
-Checkout → Build Maven → Test Maven → Docker Build → Docker Push → Deploy MySQL → Deploy Backend → Verify
+| Dossier / fichier | Contenu |
+|---|---|
+| `backend/` | API Spring Boot (Java 17), port 9090, Dockerfile |
+| `frontend/` | Angular, servi par Nginx (`/api` vers le backend), Dockerfile |
+| `Jenkinsfile` | Build, test, SonarQube (optionnel), images, déploiement |
+| `k8s/` + `atelier7.sh` | Atelier 7 : Pod de test, voir `docs/ATELIER7.md` |
+| `k8s-app/` + `deploy-k8s.sh` | Déploiement complet : namespace, ConfigMaps, Secret, PV/PVC, Services |
 
-## Lancer le projet
+## Jenkins
+- Script Path du job : `Jenkinsfile`.
+- Credential `dockerhub-creds`. Créer le dépôt `frontend-app` sur Docker Hub avant le premier push.
+- SonarQube : cocher `RUN_SONAR`, renseigner `SONAR_URL`, créer le credential `sonar-token` (Secret text).
+- Application : http://localhost:4200, API : http://localhost:9091.
+- Les mots de passe MySQL `root` du pipeline sont réservés à la démonstration.
+
+## Kubernetes
 ```bash
-docker network create devops-net
-docker run -d --name mysql --network devops-net -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=test_db mysql:8.0
-docker run -d --name backend-app --network devops-net -p 9091:9090 naimahadouej/backend-app:latest
+bash deploy-k8s.sh
+kubectl port-forward -n devops svc/frontend-service 4200:80
 ```
 
-## Prérequis
-Docker, Jenkins (credential `dockerhub-creds`), JDK 17.
+## Développement local
+MySQL sur le port 3307, `./mvnw spring-boot:run` dans `backend/`, `npm ci && npm start` dans `frontend/`.
 
-## Captures
-![Pipeline](docs/screenshots/pipeline.png)
-![docker ps](docs/screenshots/docker-ps.png)
-![Logs](docs/screenshots/logs.png)
+## Captures (pipeline backend)
+![Jenkins](docs/screenshots/jenkins.png)
+![docker ps et logs](docs/screenshots/docker-logs.png)
+![Docker Hub](docs/screenshots/dockerhub.png)

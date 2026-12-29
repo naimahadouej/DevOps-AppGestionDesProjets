@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: backend-config, namespace: devops }
+data:
+  SERVER_PORT: "9090"
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql-service:3306/test_db
+  SPRING_DATASOURCE_USERNAME: root
+  SPRING_JPA_SHOW_SQL: "true"

@@ -1,0 +1,8 @@
+target/
+node_modules/
+dist/
+.angular/
+.sonar/
+.idea/
+*.log
+k8s-app/mysql/secret.yaml

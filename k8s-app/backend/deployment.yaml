@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: backend, namespace: devops }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      containers:
+        - name: backend
+          image: backend-app:local
+          imagePullPolicy: Never
+          ports: [{ containerPort: 9090 }]
+          envFrom:
+            - configMapRef: { name: backend-config }
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: mysql-secret, key: MYSQL_ROOT_PASSWORD }
+          startupProbe:
+            httpGet: { path: /entreprise/all, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /entreprise/all, port: 9090 }
+            periodSeconds: 5

@@ -5,7 +5,13 @@ pipeline {
         REGISTRY_USER = 'naimahadouej'
         IMAGE         = "${REGISTRY_USER}/backend-app:latest"
         DOCKER_CREDS  = credentials('dockerhub-creds')
+        FRONT_IMAGE   = "${REGISTRY_USER}/frontend-app:latest"
         NETWORK       = 'devops-net'
+    }
+
+    parameters {
+        booleanParam(name: 'RUN_SONAR', defaultValue: false, description: 'Analyse SonarQube (credential sonar-token)')
+        string(name: 'SONAR_URL', defaultValue: 'http://localhost:9000', description: 'URL du serveur SonarQube')
     }
 
     stages {
@@ -30,12 +36,24 @@ pipeline {
             }
         }
 
+        stage('SonarQube') {
+            when { expression { params.RUN_SONAR } }
+            steps {
+                dir('backend') {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh './mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url="$SONAR_URL" -Dsonar.token="$SONAR_TOKEN"'
+                    }
+                }
+            }
+        }
+
         stage('Docker Build') {
             steps {
                 dir('backend') {
                     sh 'docker build -t backend-app:latest .'
                     sh 'docker tag backend-app:latest $IMAGE'
                 }
+                sh 'docker build -t $FRONT_IMAGE frontend'
             }
         }
 
@@ -43,6 +61,7 @@ pipeline {
             steps {
                 sh 'echo "$DOCKER_CREDS_PSW" | docker login -u "$DOCKER_CREDS_USR" --password-stdin'
                 sh 'docker push $IMAGE'
+                sh 'docker push $FRONT_IMAGE'
             }
         }
 
@@ -58,7 +77,7 @@ pipeline {
                 '''
                 sh '''
                     for i in $(seq 1 30); do
-                      docker exec mysql mysqladmin ping -h localhost -proot --silent && break
+                      docker exec mysql mysqladmin ping -h 127.0.0.1 -proot --silent && break
                       sleep 2
                     done
                 '''
@@ -80,11 +99,19 @@ pipeline {
             }
         }
 
+        stage('Deploy Frontend') {
+            steps {
+                sh 'docker rm -f frontend-app || true'
+                sh 'docker run -d --name frontend-app --network $NETWORK -p 4200:80 $FRONT_IMAGE'
+            }
+        }
+
         stage('Verify') {
             steps {
                 sh 'sleep 20'
                 sh 'docker ps'
                 sh 'docker logs backend-app'
+                sh 'for i in $(seq 1 30); do docker exec frontend-app wget -qO- http://127.0.0.1/api/entreprise/all && exit 0; sleep 3; done; exit 1'
             }
         }
     }

@@ -6,6 +6,9 @@ import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.repository.EntrepriseRepository;
 import tn.esprit.backend.service.IEntrepriseService;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @Service
@@ -31,7 +34,7 @@ public class EntrepriseServiceImpl implements IEntrepriseService {
 
     @Override
     public Entreprise getEntrepriseById(Long id) {
-        return entrepriseRepository.findById(id).orElse(null);
+        return entrepriseRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
     }
 
     @Override

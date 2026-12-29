@@ -8,6 +8,9 @@ import tn.esprit.backend.repository.ProjetDetailleRepository;
 import tn.esprit.backend.repository.ProjetRepository;
 import tn.esprit.backend.service.IProjetDetailleService;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @Service
@@ -34,7 +37,7 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
 
     @Override
     public ProjetDetaille getProjetDetailleById(Long id) {
-        return projetDetailleRepository.findById(id).orElse(null);
+        return projetDetailleRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
     }
 
     @Override
@@ -49,8 +52,8 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
 
     @Override
     public ProjetDetaille assignProjetDetailleToProjet(Long projetDetailleId, Long projetId) {
-        ProjetDetaille projetDetaille = projetDetailleRepository.findById(projetDetailleId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
+        ProjetDetaille projetDetaille = projetDetailleRepository.findById(projetDetailleId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
+        Projet projet = projetRepository.findById(projetId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
         projetDetaille.setProjet(projet);
         return projetDetailleRepository.save(projetDetaille);
     }

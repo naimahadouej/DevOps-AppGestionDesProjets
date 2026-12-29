@@ -1,0 +1,29 @@
+# Atelier 7 : Pod de test avec le backend AppGestionDesProjets + sa base MySQL.
+# Les deux conteneurs partagent le réseau du Pod : le backend joint MySQL via localhost.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gestion-projets-pod
+  labels:
+    app: gestion-projets
+spec:
+  containers:
+    - name: mysql
+      image: mysql:8.0
+      env:
+        - { name: MYSQL_ROOT_PASSWORD, value: "root" }
+        - { name: MYSQL_DATABASE, value: "test_db" }
+    - name: backend
+      image: backend-app:local
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 9090
+      env:
+        - { name: SERVER_PORT, value: "9090" }
+        - { name: SPRING_DATASOURCE_URL, value: "jdbc:mysql://localhost:3306/test_db?createDatabaseIfNotExist=true" }
+        - { name: SPRING_DATASOURCE_USERNAME, value: "root" }
+        - { name: SPRING_DATASOURCE_PASSWORD, value: "root" }
+      readinessProbe:
+        tcpSocket: { port: 9090 }
+        initialDelaySeconds: 20
+        periodSeconds: 5

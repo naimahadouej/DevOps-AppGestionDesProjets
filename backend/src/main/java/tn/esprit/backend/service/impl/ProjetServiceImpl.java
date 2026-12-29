@@ -6,6 +6,9 @@ import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.repository.ProjetRepository;
 import tn.esprit.backend.service.IProjetService;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @Service
@@ -31,7 +34,7 @@ public class ProjetServiceImpl implements IProjetService {
 
     @Override
     public Projet getProjetById(Long id) {
-        return projetRepository.findById(id).orElse(null);
+        return projetRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ressource introuvable"));
     }
 
     @Override

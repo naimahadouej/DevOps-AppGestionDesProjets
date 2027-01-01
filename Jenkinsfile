@@ -10,7 +10,7 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'RUN_SONAR', defaultValue: false, description: 'Analyse SonarQube (credential sonar-token)')
+        booleanParam(name: 'RUN_SONAR', defaultValue: false, description: 'Analyse SonarQube (backend + frontend)')
         string(name: 'SONAR_URL', defaultValue: 'http://localhost:9000', description: 'URL du serveur SonarQube')
     }
 
@@ -38,12 +38,29 @@ pipeline {
             }
         }
 
-        stage('SonarQube') {
+        stage('SonarQube (backend)') {
             when { expression { params.RUN_SONAR } }
             steps {
                 dir('backend') {
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                         sh './mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url="$SONAR_URL" -Dsonar.token="$SONAR_TOKEN"'
+                    }
+                }
+            }
+        }
+
+        stage('SonarQube (frontend)') {
+            when { expression { params.RUN_SONAR } }
+            steps {
+                dir('frontend') {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh '''
+                          docker run --rm --network host \
+                            -e SONAR_HOST_URL="$SONAR_URL" \
+                            -e SONAR_TOKEN="$SONAR_TOKEN" \
+                            -v "$PWD:/usr/src" \
+                            sonarsource/sonar-scanner-cli
+                        '''
                     }
                 }
             }
